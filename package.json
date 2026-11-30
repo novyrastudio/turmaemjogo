@@ -7,7 +7,7 @@
     "dev": "vite --configLoader runner --host 0.0.0.0",
     "build": "tsc -b && vite build --configLoader runner",
     "preview": "vite preview --configLoader runner --host 0.0.0.0",
-    "test": "node --experimental-strip-types scripts/test-points.mjs && node scripts/test-project.mjs"
+    "test": "node --experimental-strip-types scripts/test-points.mjs && node --experimental-strip-types scripts/test-project.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

@@ -12,6 +12,9 @@ Aplicação mobile-first para administrar turmas, alunos, pontos, vistos QR e re
 - PWA instalável com manifesto, ícones próprios 192/512/maskable, instalação guiada no Chrome, atualização do service worker e página offline. O cache contém somente o shell e arquivos estáticos do próprio app; APIs, autenticação, dados privados e Storage nunca são armazenados pelo service worker.
 - Identidade visual original em SVG: livro aberto, estrela e bandeira; mascotes e veículos vetoriais próprios para a Corrida Maluca.
 - Minhas Leituras e Corrida Maluca usam armazenamento privado, RLS, avaliações transacionais, pontos na mesma carteira, checkpoints e progresso individual.
+- Aulas em vídeo, biblioteca por turma, quizzes e desafios matemáticos configuráveis; respostas corretas ficam em tabela privada e a pontuação é atribuída no banco sem duplicidade.
+- Cartões QR individuais imprimíveis com nome de exibição, avatar, turma e marca da professora. O QR contém somente o identificador aleatório e pode ser reimpresso sem redefinir o PIN.
+- PIN de aluno numérico com seis dígitos; a senha é guardada como hash BCrypt. PINs já cadastrados no formato anterior precisam ser redefinidos pela professora após aplicar a migration nova.
 - Áreas protegidas por papéis nas rotas `/professora/login`, `/professora`, `/aluno/entrar`, `/aluno/inicio`, `/aluno/leitura` e `/aluno/corrida`.
 - Cloudflare Pages publica os arquivos estáticos gerados em `dist`.
 
@@ -26,7 +29,7 @@ Aplicação mobile-first para administrar turmas, alunos, pontos, vistos QR e re
    npx supabase db push
    ```
 
-   `db push` aplica, em ordem, as migrations de `supabase/migrations/`. Para executar pelo SQL Editor, aplique os quatro arquivos em ordem pelo nome.
+   `db push` aplica, em ordem, as migrations de `supabase/migrations/`. Para executar pelo SQL Editor, aplique os cinco arquivos em ordem pelo nome. A migration `202611300001_learning_platform.sql` é incremental e mantém as quatro migrations anteriores intactas.
 3. No painel Supabase Auth, habilite **Anonymous Sign-Ins** para o acesso de alunos. Desative o cadastro público de usuários por senha depois da configuração; a conta docente inicial é criada pela Edge Function protegida abaixo.
 4. Gere um segredo forte e aleatório para o primeiro cadastro (por exemplo, `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`). Guarde-o em um gerenciador de senhas. Cadastre-o somente como segredo do Supabase:
 
@@ -54,7 +57,7 @@ npm test
 npm run build
 ```
 
-Abra o endereço local exibido pelo Vite. `npm test` executa oito verificações das regras de pontos, além de verificações locais de manifest/ícones/rotas offline e das proteções da migration. Sem credenciais e migrations aplicadas no Supabase, não é possível concluir testes reais de banco.
+Abra o endereço local exibido pelo Vite. `npm test` executa verificações de pontos, PIN, URLs do YouTube, rotas, PWA e proteções estáticas das migrations. Sem aplicar a migration nova em um projeto de teste, não é possível concluir testes reais de banco nem validar RLS em execução.
 
 ## O que já está conectado ao banco
 
@@ -70,11 +73,15 @@ Abra o endereço local exibido pelo Vite. `npm test` executa oito verificações
 - CSV dos lançamentos disponíveis para a professora.
 - Corridas configuráveis por turma, com datas, pontos por leitura, etapas, leituras por etapa, regras e opção de visualização coletiva agregada. Alunos escolhem entre veículos e mascotes originais.
 - Minhas Leituras: rascunho, envio e revisão versionada; registro opcional de imagem privada JPG/PNG/WebP até 5 MB; professora aprova com pontos ou pede ajustes. A aprovação trava o registro, soma pontos na carteira existente e avança etapas/conquistas em uma transação.
+- Aulas e conteúdos: vídeos YouTube selecionados pela professora, incorporados por `youtube-nocookie.com`, com biblioteca restrita à turma e conclusão registrada uma vez.
+- Quizzes e desafios matemáticos: múltipla escolha, verdadeiro/falso, resposta numérica e raciocínio; tentativas, prazo opcional, feedback e relatórios por turma/matéria. O gabarito não é consultável diretamente por alunos.
+- Corrida Maluca integra etapas de leituras e atividades concluídas; cada aluno pode escolher veículo, cor e acessório. A visão coletiva mostra somente o próprio estudante e até três colegas com progresso positivo.
 - Fotos e resumos ficam acessíveis somente ao próprio aluno e à professora da turma. A professora pode excluir evidências e registros conforme a política escolar; os lançamentos de pontos aprovados permanecem auditáveis.
 
 ## Privacidade, segurança e cuidado com estudantes
 
 - Aplique as migrations em um projeto de teste antes de cadastrar estudantes. Não use dados reais durante desenvolvimento.
+- A migration educacional nova ainda precisa ser aplicada ao banco para ativar essas telas. Não publique o frontend antes de confirmar a aplicação e os fluxos em projeto de teste.
 - RLS separa professores e turmas; alunos acessam somente o próprio perfil. Funções próprias devolvem ao aluno a quantidade/data sem o motivo; a tabela de transações detalhadas é somente para professor.
 - PINs não são recuperáveis em texto puro. Uma redefinição produz um novo PIN e substitui o hash. Tentativas erradas são limitadas por credencial.
 - Saldo negativo é bloqueado nas operações e resgates. Correções devem ser novos lançamentos auditáveis; não se apagam lançamentos do livro-razão.
@@ -105,7 +112,7 @@ O PWA abre em modo standalone compatível com o navegador. O app precisa de cone
 ## Limites conhecidos desta etapa
 
 - A integração de ponta a ponta ainda exige um projeto Supabase: não foram fornecidas credenciais, não apliquei migrations em uma base remota e não criei conta externa.
-- Os testes de RLS, migrations, login PIN, Storage privado, revisão concorrente, pontos exatamente uma vez, persistência após recarga e isolamento entre dois estudantes precisam ser feitos em um projeto Supabase de teste.
+- Os testes de RLS em execução, aplicação de migration, login com PIN de seis dígitos, Storage privado, quizzes, pontos exatamente uma vez, persistência após recarga e isolamento entre estudantes precisam ser feitos em um projeto Supabase de teste.
 - Relatórios/CSV apresentam os lançamentos carregados na turma (últimos 80 no painel); não há filtro por trimestre/mês nesta versão.
 - Ainda não há fluxo para apagar aluno com histórico nem editor de missões/conquistas gerais; arquivar mantém o histórico.
 - A remoção de leituras apaga suas imagens privadas e seus resumos; lançamentos de pontos já aprovados permanecem no livro-razão.
