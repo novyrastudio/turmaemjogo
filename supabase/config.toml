@@ -1,0 +1,8 @@
+[functions.record-checkin]
+verify_jwt = true
+
+[functions.setup-teacher]
+verify_jwt = false
+
+[functions.upload-reading]
+verify_jwt = true

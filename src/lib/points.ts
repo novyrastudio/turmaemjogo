@@ -1,0 +1,2 @@
+export function nextBalance(balance:number,delta:number,allowNegative=false){if(!Number.isInteger(delta)||delta===0)throw new Error('A quantidade deve ser um número inteiro diferente de zero.');const next=balance+delta;if(!allowNegative&&next<0)throw new Error('Saldo insuficiente para essa operação.');return next;}
+export function canRedeem(balance:number,cost:number,stock:number){return Number.isInteger(cost)&&cost>0&&stock>0&&balance>=cost;}
