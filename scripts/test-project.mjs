@@ -15,7 +15,8 @@ assert.equal(extractYoutubeVideoId('javascript:alert(1)'),null,'arbitrary protoc
 assert.equal(manifest.name,'Turma em Jogo');
 assert.equal(manifest.short_name,'Turma');
 assert.equal(manifest.display,'standalone');
-assert.equal(manifest.theme_color,'#2878ee');
+assert.equal(manifest.theme_color,'#ff2685');
+assert.equal(manifest.background_color,'#ffd600');
 for(const icon of manifest.icons){const buf=await readFile(new URL(`../public${icon.src}`,import.meta.url));assert.equal(buf.readUInt32BE(16),Number(icon.sizes.match(/\d+/)?.[0]));assert.equal(buf.readUInt32BE(20),Number(icon.sizes.match(/\d+/)?.[0]));}
 const files=await readdir(new URL('../',import.meta.url));assert.equal(files.filter(f=>f.toLowerCase()==='index.html').length,1);
 const worker=await text('../public/sw.js');assert.match(worker,/offline\.html/);assert.match(worker,/\/storage\//);assert.match(worker,/skipWaiting/);

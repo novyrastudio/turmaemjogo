@@ -1,4 +1,4 @@
-const VERSION='turma-em-jogo-shell-v2';
+const VERSION='turma-em-jogo-shell-v3';
 const SHELL=['/','/offline.html','/manifest.webmanifest','/logo.svg','/icon-192.png','/icon-512.png','/icon-maskable-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('turma-em-jogo-')&&key!==VERSION).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
