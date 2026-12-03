@@ -9,6 +9,18 @@ export function validateSixDigitPin(value: string): boolean {
   return /^\d{6}$/.test(value);
 }
 
+export function makeStudentPin(): string {
+  const range = 900_000;
+  const limit = Math.floor(0x1_0000_0000 / range) * range;
+  const sample = new Uint32Array(1);
+  let value: number;
+  do {
+    crypto.getRandomValues(sample);
+    value = sample[0];
+  } while (value >= limit);
+  return String(100_000 + (value % range));
+}
+
 export function extractYoutubeVideoId(raw: string): string | null {
   try {
     const url = new URL(raw.trim());

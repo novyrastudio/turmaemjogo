@@ -1,6 +1,6 @@
 import {readFile,readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {extractYoutubeVideoId,validateSixDigitPin} from '../src/lib/learning.ts';
+import {extractYoutubeVideoId,makeStudentPin,validateSixDigitPin} from '../src/lib/learning.ts';
 
 const text=async path=>readFile(new URL(path,import.meta.url),'utf8');
 const manifest=JSON.parse(await text('../public/manifest.webmanifest'));
@@ -8,6 +8,7 @@ assert.equal(validateSixDigitPin('012345'),true,'PIN accepts six digits includin
 assert.equal(validateSixDigitPin('12345'),false,'PIN rejects five digits');
 assert.equal(validateSixDigitPin('1234567'),false,'PIN rejects seven digits');
 assert.equal(validateSixDigitPin('12a456'),false,'PIN rejects non-numeric characters');
+for(let i=0;i<100;i++)assert.ok(validateSixDigitPin(makeStudentPin()),'generated student PINs must contain exactly six numeric digits');
 assert.equal(extractYoutubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),'dQw4w9WgXcQ');
 assert.equal(extractYoutubeVideoId('https://youtu.be/dQw4w9WgXcQ?si=share'),'dQw4w9WgXcQ');
 assert.equal(extractYoutubeVideoId('https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ'),null,'only YouTube hosts are accepted');
@@ -40,10 +41,19 @@ assert.doesNotMatch(app,/r\.position/);
 assert.match(app,/auth\.getUser\(\)/,'class creation must verify the authenticated Supabase user');
 assert.match(app,/from\('classes'\)\.insert\(\{\.\.\.row,teacher_id:user\.id\}\)/,'class creation must bind teacher_id to the authenticated user');
 assert.match(app,/code==='42501'/,'RLS errors should get a comprehensible message');
+assert.match(app,/O e-mail ou a senha da professora não conferem/,'invalid teacher credentials should be explained without a save error');
+assert.match(app,/const teacherLoginMessage=/,'teacher login should use a dedicated error mapper');
+assert.match(app,/Não foi possível concluir a entrada agora/,'teacher login failures must describe sign-in, not saving');
+assert.match(app,/O serviço de entrada recusou a solicitação/,'auth configuration failures should be distinguished from incorrect passwords');
 assert.match(app,/console\.error\('\[Turma em Jogo\] Supabase request failed'/,'technical error details should remain in sanitized logs');
 assert.match(app,/redactTechnicalText/,'technical logs must redact credentials');
 assert.match(app,/minLength=\{6\} maxLength=\{6\} pattern="\[0-9\]\{6\}"/,'student PIN input must require exactly six digits');
-assert.match(app,/makePin=\(\)=>String\(100000/,'new and reset PINs must contain six digits');
+assert.match(app,/makePin=makeStudentPin/,'new and reset PINs must use the cryptographically random six-digit generator');
+assert.match(app,/Gerar novo PIN/,'the teacher profile must expose a new PIN action');
+assert.match(app,/navigator\.clipboard\.writeText\(pin\)/,'the one-time PIN dialog must allow copying the new PIN');
+assert.match(app,/PIN anterior foi invalidado/,'the reset dialog must explain that the previous PIN is invalid');
+assert.match(app,/CÓDIGO DE IDENTIFICAÇÃO/,'QR cards must show the student identification code');
+assert.match(app,/Este código é diferente do seu PIN pessoal/,'QR cards must distinguish the access code from the PIN');
 for(const route of ['/teacher/lessons','/teacher/quizzes','/teacher/math','/aluno/aulas'])assert.ok(app.includes(route),`missing learning route ${route}`);
 const learningMigration=await text('../supabase/migrations/202611300001_learning_platform.sql');
 for(const table of ['learning_activities','learning_questions','learning_answer_keys','learning_attempts','learning_responses','learning_completions'])assert.match(learningMigration,new RegExp(`alter table public\\.${table} enable row level security`,'i'),`${table} needs RLS`);
@@ -57,6 +67,9 @@ assert.match(learningMigration,/on conflict do nothing returning true into first
 assert.match(learningMigration,/youtube_video_id text check\(youtube_video_id is null or youtube_video_id ~ '\^\[A-Za-z0-9_-\]\{11\}\$'/i);
 assert.doesNotMatch(learningMigration,/returns table\([^)]*\bposition\s/i,'SQL function output must not use reserved POSITION');
 assert.equal((learningMigration.match(/coalesce\(p_pin,''\) !~ '\^\[0-9\]\{6\}\$'/g)||[]).length,3,'database PIN enrollment and both login modes must reject null and require six digits');
+assert.match(learningMigration,/create or replace function public\.enroll_student_pin[\s\S]*?not public\.is_teacher_of\(s\.class_id\)/i,'PIN resets must be limited to the responsible teacher');
+assert.match(learningMigration,/extensions\.crypt\(p_pin,extensions\.gen_salt\('bf'\)\)/i,'only a BCrypt hash may be stored for the PIN');
+assert.match(learningMigration,/on conflict\(student_id\) do update set pin_hash=excluded\.pin_hash/i,'resetting a PIN must replace the previous hash');
 assert.doesNotMatch(learningMigration,/\b(drop table|truncate|delete from public\.(classes|students|point_transactions)|update public\.point_transactions)\b/i,'migration must preserve existing records and point history');
 assert.match(learningMigration,/insert into public\.point_transactions\(student_id,class_id,teacher_id,amount,kind,reason,is_private,created_by\)/i,'new awards must use the existing point ledger');
 const learningUi=await text('../src/Learning.tsx');

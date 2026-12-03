@@ -160,3 +160,32 @@ button,input,select,textarea{font:inherit}
 }
 @media(max-width:420px){.student-supplies{opacity:.53;width:41%;right:50px}.student-welcome>div:first-child{max-width:64%;z-index:1}.student-welcome h1{font-size:23px}.learning-supplies{width:85px}.learning-hero{gap:6px}.overview-cards{font-size:12px}.race-track{margin-left:10px;margin-right:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.pin-reset-button{width:100%;min-height:50px;margin-top:13px;background:#ff8a00;color:#182342;font-size:14px;letter-spacing:.1px;box-shadow:4px 5px 0 #182342}
+.pin-reset-button svg{width:19px;height:19px}
+.pin-credential-card{border-top:8px solid #ff8a00!important}
+.pin-credential-card .credential-box{gap:7px;border:3px solid #182342;background:linear-gradient(135deg,#ffd600,#ffb347);color:#182342}
+.pin-credential-card .credential-box small{color:#182342;font-size:10px;letter-spacing:.8px;text-align:center}
+.pin-credential-card .credential-box b{color:#182342;font:1000 27px ui-monospace,monospace;letter-spacing:3px;margin:0}
+.pin-credential-card .credential-box .credential-pin-value{padding:5px 12px;border:2px dashed #182342;border-radius:11px;background:#fff9db;font-size:34px}
+.pin-credential-card .private-callout{border:2px solid #182342;background:#ffb4d2;color:#182342;font-size:11px;font-weight:800}
+.credential-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.credential-actions .button{min-height:45px;white-space:normal}
+.copy-pin-success,.copy-pin-error{margin:9px 0 0;font-size:10px;font-weight:900;text-align:center;color:#116333}
+.copy-pin-error{color:#8e1b25}
+.student-qr-card{position:relative}
+.student-qr-access-code{display:grid;justify-items:center;gap:3px;width:100%;margin:9px auto;padding:9px 10px;border:2px dashed #182342;border-radius:12px;background:#ffd600;color:#182342}
+.student-qr-access-code small{font-size:8px;font-weight:1000;letter-spacing:.8px}
+.student-qr-access-code b{font:1000 17px ui-monospace,monospace;letter-spacing:2px}
+.student-qr-access-code span{font-size:8px;font-weight:800;text-align:center}
+.student-qr-card>p{font-weight:800;color:#182342}
+@media(max-width:620px){.credential-actions{grid-template-columns:1fr}.pin-reset-button{white-space:normal}}
+@media print{
+ body *{visibility:hidden!important}
+ .overlay:has(.pin-credential-card){position:absolute!important;inset:0!important;display:block!important;padding:0!important;background:#fff!important;backdrop-filter:none!important}
+ .overlay:has(.pin-credential-card) .overlay-inner{width:100%!important;margin:0!important}
+ .pin-credential-card,.pin-credential-card *{visibility:visible!important}
+ .pin-credential-card{position:fixed!important;inset:15% auto auto 50%!important;transform:translateX(-50%)!important;width:90mm!important;max-height:none!important;overflow:visible!important;border:3px solid #182342!important;border-top:8px solid #ff8a00!important;border-radius:8mm!important;box-shadow:none!important;background:#fff!important}
+ .pin-credential-card .dialog-close,.pin-credential-card>.dialog-emoji,.pin-credential-card>.eyebrow,.pin-credential-card>h2,.pin-credential-card>p,.pin-credential-card>.private-callout,.pin-credential-card>.credential-actions,.pin-credential-card>.copy-pin-success,.pin-credential-card>.copy-pin-error,.pin-credential-card>.form-submit{display:none!important}
+ .pin-credential-card .credential-box{border:0!important;background:#ffd600!important}
+ .credential-print-sheet,.credential-print-sheet *{visibility:visible!important}
+}
