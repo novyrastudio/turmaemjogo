@@ -51,6 +51,7 @@ assert.match(app,/minLength=\{6\} maxLength=\{6\} pattern="\[0-9\]\{6\}"/,'stude
 assert.match(app,/makePin=makeStudentPin/,'new and reset PINs must use the cryptographically random six-digit generator');
 assert.match(app,/Gerar novo PIN/,'the teacher profile must expose a new PIN action');
 assert.match(app,/navigator\.clipboard\.writeText\(pin\)/,'the one-time PIN dialog must allow copying the new PIN');
+assert.match(app,/if\(pin&&purpose\)setCredential\(\{student,pin,purpose\}\);void p\.refresh\(\)/,'the one-time PIN must be shown without waiting for class data refresh');
 assert.match(app,/PIN anterior foi invalidado/,'the reset dialog must explain that the previous PIN is invalid');
 assert.match(app,/CÓDIGO DE IDENTIFICAÇÃO/,'QR cards must show the student identification code');
 assert.match(app,/Este código é diferente do seu PIN pessoal/,'QR cards must distinguish the access code from the PIN');
