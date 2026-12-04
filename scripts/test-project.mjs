@@ -51,6 +51,10 @@ assert.match(app,/minLength=\{6\} maxLength=\{6\} pattern="\[0-9\]\{6\}"/,'stude
 assert.match(app,/makePin=makeStudentPin/,'new and reset PINs must use the cryptographically random six-digit generator');
 assert.match(app,/Gerar novo PIN/,'the teacher profile must expose a new PIN action');
 assert.match(app,/navigator\.clipboard\.writeText\(pin\)/,'the one-time PIN dialog must allow copying the new PIN');
+assert.match(app,/createPortal\(<div className="overlay pin-credential-overlay"[\s\S]*?document\.body\)/,'the PIN dialog must render above the teacher editor');
+assert.match(app,/className="button sunshine" onClick=\{\(\)=>void copyPin\(\)\}[\s\S]*?Copiar novo PIN/,'the teacher must have an explicit copy PIN action');
+assert.match(app,/aria-label=\{'PIN de seis dígitos: '\+pin\}/,'the generated PIN must be visibly identified as six digits');
+assert.match(app,/document\.execCommand\('copy'\)/,'copying must have a browser fallback when Clipboard API is unavailable');
 assert.match(app,/if\(pin&&purpose\)setCredential\(\{student,pin,purpose\}\);void p\.refresh\(\)/,'the one-time PIN must be shown without waiting for class data refresh');
 assert.match(app,/PIN anterior foi invalidado/,'the reset dialog must explain that the previous PIN is invalid');
 assert.match(app,/CÓDIGO DE IDENTIFICAÇÃO/,'QR cards must show the student identification code');
