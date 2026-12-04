@@ -50,6 +50,11 @@ assert.match(app,/redactTechnicalText/,'technical logs must redact credentials')
 assert.match(app,/minLength=\{6\} maxLength=\{6\} pattern="\[0-9\]\{6\}"/,'student PIN input must require exactly six digits');
 assert.match(app,/makePin=makeStudentPin/,'new and reset PINs must use the cryptographically random six-digit generator');
 assert.match(app,/Gerar novo PIN/,'the teacher profile must expose a new PIN action');
+assert.match(app,/async function resetPin\(\)[\s\S]*?supabase\.rpc\('enroll_student_pin'/,'the reset button must call the authorized Supabase PIN function');
+assert.match(app,/catch\(error\)\{setError\(pinResetMessage\(error,pin\)\)\}finally\{setBusy\(false\)\}/,'Supabase failures during reset must be shown and release the busy state');
+assert.match(app,/pinResetMessage[\s\S]*?Somente a professora responsável por esta turma pode trocar o PIN/,'teacher permission failures must be explained');
+assert.match(app,/text\.replaceAll\(pin,'\[PIN ocultado\]'\)/,'PIN values must be removed from technical error logs');
+assert.match(app,/Salvando novo PIN\.\.\./,'the button must visibly show when Supabase is processing the reset');
 assert.match(app,/navigator\.clipboard\.writeText\(pin\)/,'the one-time PIN dialog must allow copying the new PIN');
 assert.match(app,/createPortal\(<div className="overlay pin-credential-overlay"[\s\S]*?document\.body\)/,'the PIN dialog must render above the teacher editor');
 assert.match(app,/className="button sunshine" onClick=\{\(\)=>void copyPin\(\)\}[\s\S]*?Copiar novo PIN/,'the teacher must have an explicit copy PIN action');
