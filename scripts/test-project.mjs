@@ -52,6 +52,10 @@ assert.match(app,/makePin=makeStudentPin/,'new and reset PINs must use the crypt
 assert.match(app,/Gerar novo PIN/,'the teacher profile must expose a new PIN action');
 assert.match(app,/async function resetPin\(\)[\s\S]*?supabase\.rpc\('enroll_student_pin'/,'the reset button must call the authorized Supabase PIN function');
 assert.match(app,/catch\(error\)\{setError\(pinResetMessage\(error,pin\)\)\}finally\{setBusy\(false\)\}/,'Supabase failures during reset must be shown and release the busy state');
+assert.match(app,/setNewPin\(pin\)/,'a successful reset must save the new PIN in temporary component state');
+assert.match(app,/if\(newPin&&initial\)return <Overlay close=\{onClose\}>[\s\S]*?Copiar novo PIN/,'a successful reset must replace the student form with the PIN and copy action on the same screen');
+assert.match(app,/async function copyResetPin\(pin:string\)[\s\S]*?return true\}catch\{return false\}/,'the inline reset confirmation must safely report whether copying worked');
+assert.match(app,/pinCopied\?'PIN copiado':'Copiar novo PIN'/,'the reset screen must visibly confirm copying');
 assert.match(app,/pinResetMessage[\s\S]*?Somente a professora responsável por esta turma pode trocar o PIN/,'teacher permission failures must be explained');
 assert.match(app,/text\.replaceAll\(pin,'\[PIN ocultado\]'\)/,'PIN values must be removed from technical error logs');
 assert.match(app,/Salvando novo PIN\.\.\./,'the button must visibly show when Supabase is processing the reset');
