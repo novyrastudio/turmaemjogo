@@ -1,3 +1,6 @@
+[auth]
+enable_anonymous_sign_ins = true
+
 [functions.record-checkin]
 verify_jwt = true
 
